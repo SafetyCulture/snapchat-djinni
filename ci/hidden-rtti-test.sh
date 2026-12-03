@@ -127,4 +127,15 @@ for platform in $platforms; do
     "$program" || status=1
   fi
 done
+
+# getError must give a short message, not stop the program, when the copy of a long message cannot allocate.
+echo "== error copy (macos)"
+copy_objs="$work/objs-error-copy"
+mkdir -p "$copy_objs"
+for f in "$support"/swiftxx/*.cpp "$support/objc/DataRef_objc.cpp" "$src/error_copy.cpp"; do
+  xcrun -sdk macosx clang++ -std=c++20 -O2 -Wno-deprecated-declarations -DDATAREF_OBJC=1 \
+    -I "$support/cpp" -I "$support/swiftxx" -I "$support" -c "$f" -o "$copy_objs/$(basename "$f").o"
+done
+xcrun -sdk macosx clang++ "$copy_objs"/*.o -framework CoreFoundation -o "$work/error-copy"
+"$work/error-copy" || status=1
 exit "$status"

@@ -1317,6 +1317,9 @@ It needs the iOS simulator SDK and a simulator device (default: `iPhone 17e`).
 Set `MITTI_MOBILE_ROOT` to a checkout that has the staged crux-lib-deps. Then the
 simulator program links `build_version.o` of the real rocksdb archive. Without
 the archive, the script uses a C++ file built with `-fno-rtti`.
+The script also runs a macOS program that makes the copy of a long error
+message fail. `getError` must then give `std::bad_alloc`, and the program must
+not stop.
 
 ### Objective-C checks (macOS)
 
