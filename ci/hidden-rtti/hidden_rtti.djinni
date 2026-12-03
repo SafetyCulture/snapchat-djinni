@@ -1,0 +1,22 @@
+@extern "../../support-lib/future.yaml"
+
+# Each method throws one exception. The test reads the message of the error value that the glue returns.
+hidden_rtti_thrower = interface +c {
+  # std::bad_alloc from operator new in the C++ runtime library
+  static bad_alloc(): i32;
+  # std::invalid_argument from std::stoi in the C++ runtime library
+  static invalid_argument(): i32;
+  # std::out_of_range from std::stoul in the C++ runtime library
+  static out_of_range_stoul(): i64;
+  # std::out_of_range from inline header code (std::string::at)
+  static out_of_range_at(): i32;
+  # std::runtime_error from the code of the image
+  static runtime_error(): i32;
+  # A type of the image that derives from std::exception
+  static local_error(): i32;
+  # A type that does not derive from std::exception
+  static int_error(): i32;
+  # The futures reject with the exceptions of bad_alloc and invalid_argument
+  static future_bad_alloc(): future<i32>;
+  static future_invalid_argument(): future<i32>;
+}

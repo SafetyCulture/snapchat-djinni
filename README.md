@@ -1306,10 +1306,17 @@ them. Run them on a Mac before you merge a change to a Swift file:
 ./ci/swift-typecheck.sh        # three modes, and the whole Crux IDL with --swift-error-type
 ./ci/swift-cxx-free-check.sh   # --swift-cxx-free-api: verified interface and clients without C++ interop
 ./ci/swift-runtime-test.sh     # also --swift-legacy-records
+./ci/hidden-rtti-test.sh       # the message of a C++ exception when the image has hidden copies of the type info
 ```
 
 `ci/swift-runtime-test.sh` builds and runs its program with Xcode 26.5. Xcode 27
 fails in the code generator of the typed async closures of the program.
+
+`ci/hidden-rtti-test.sh` runs one C++ program on macOS and on the iOS simulator.
+It needs the iOS simulator SDK and a simulator device (default: `iPhone 17e`).
+Set `MITTI_MOBILE_ROOT` to a checkout that has the staged crux-lib-deps. Then the
+simulator program links `build_version.o` of the real rocksdb archive. Without
+the archive, the script uses a C++ file built with `-fno-rtti`.
 
 ### Objective-C checks (macOS)
 
