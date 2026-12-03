@@ -30,6 +30,10 @@ support="${SUPPORT_LIB:-$repo_root/support-lib}"
 platforms="${PLATFORMS:-macos simulator}"
 device_name="${SIM_DEVICE:-iPhone 17e}"
 archive="${ROCKSDB_ARCHIVE:-${MITTI_MOBILE_ROOT:+$MITTI_MOBILE_ROOT/crux/deps/crux-lib-deps/ios/Release/librocksdb.xcframework/ios-arm64-simulator/librocksdb.a}}"
+absolute() { # <path> that exists; prints it as an absolute path
+  printf '%s/%s\n' "$(cd "$(dirname "$1")" && pwd -P)" "$(basename "$1")"
+}
+if [ -f "$archive" ]; then archive="$(absolute "$archive")"; fi
 work="$(mktemp -d "${TMPDIR:-/tmp}/djinni-hidden-rtti.XXXXXX")"
 booted=""
 cleanup() {
@@ -39,7 +43,7 @@ cleanup() {
 trap cleanup EXIT
 
 if [ -n "${HEAD_JAR:-}" ]; then
-  jar="$HEAD_JAR"
+  jar="$(absolute "$HEAD_JAR")"
 else
   # shellcheck disable=SC2086
   (cd "$repo_root" && "${BAZEL:-bazel}" build ${BAZEL_ARGS:-} //src:djinni_deploy.jar >&2)

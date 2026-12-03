@@ -2,8 +2,11 @@
 
 #include "Future_swift.hpp"
 
+#include <unwind.h>
+
 #include <condition_variable>
 #include <cstdio>
+#include <cstdlib>
 #include <mutex>
 #include <stdexcept>
 #include <string>
@@ -72,6 +75,33 @@ void expectHiddenCopyMisses() {
     failures += caught ? 1 : 0;
 }
 
+void deleteForeign(_Unwind_Reason_Code, _Unwind_Exception* exception) {
+    delete exception;
+}
+
+[[noreturn]] void raiseForeign() {
+    auto* exception = new _Unwind_Exception{};
+    exception->exception_class = 0x464F524549474E00; // "FOREIGN\0", not the class of a C++ exception
+    exception->exception_cleanup = deleteForeign;
+    _Unwind_RaiseException(exception);
+    std::abort();
+}
+
+// If the rethrow finds no active exception, std::terminate stops the program, so the check fails.
+void expectForeignStaysActive() {
+    std::string message;
+    try {
+        try {
+            raiseForeign();
+        } catch (...) {
+            message = djinni::describeCurrentException();
+            throw;
+        }
+    } catch (...) {
+    }
+    expect("foreign_rethrow", message, "unknown C++ exception");
+}
+
 } // namespace
 
 int main() {
@@ -86,6 +116,7 @@ int main() {
     expectCall("int_error", HiddenRttiThrower_intError, "unknown C++ exception (int)");
     expectFuture("future_bad_alloc", HiddenRttiThrower_futureBadAlloc, "std::bad_alloc");
     expectFuture("future_invalid_argument", HiddenRttiThrower_futureInvalidArgument, "stoi: no conversion");
+    expectForeignStaysActive();
     std::printf("%s\n", failures == 0 ? "PASS" : "FAIL");
     return failures == 0 ? 0 : 1;
 }

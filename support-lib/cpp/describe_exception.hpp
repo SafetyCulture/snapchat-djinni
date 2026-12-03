@@ -91,6 +91,10 @@ inline std::string describeUnmatchedException(const std::type_info& type) {
  */
 inline std::string describeCurrentException() noexcept {
     const std::type_info* type = abi::__cxa_current_exception_type();
+    if (!type) {
+        // A rethrow would end a foreign exception, so the caller could not rethrow it after this call.
+        return "unknown C++ exception";
+    }
     try {
         try {
             throw;
@@ -99,11 +103,8 @@ inline std::string describeCurrentException() noexcept {
             if (what) {
                 return what;
             }
-            return type ? detail::demangledTypeName(type->name()) : "unknown C++ exception";
+            return detail::demangledTypeName(type->name());
         } catch (...) {
-        }
-        if (!type) {
-            return "unknown C++ exception";
         }
         return detail::describeUnmatchedException(*type);
     } catch (...) {
