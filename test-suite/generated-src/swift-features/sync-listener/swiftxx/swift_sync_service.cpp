@@ -14,11 +14,8 @@ djinni::swift::AnyValue SwiftSyncService_create(const djinni::swift::ParameterLi
     auto ret = ::testsuite::SwiftSyncService::create();
     return ::djinni_generated_swift::SwiftSyncService::fromCpp(ret);
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 djinni::swift::AnyValue SwiftSyncService_addListener(const djinni::swift::ParameterList* params) try {
     auto inst = SwiftSyncService::toCpp(params->getValue(0));
@@ -26,11 +23,8 @@ djinni::swift::AnyValue SwiftSyncService_addListener(const djinni::swift::Parame
     auto ret = inst->add_listener(std::move(_listener));
     return ::djinni::swift::I32::fromCpp(ret);
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 djinni::swift::AnyValue SwiftSyncService_callListener(const djinni::swift::ParameterList* params) try {
     auto inst = SwiftSyncService::toCpp(params->getValue(0));
@@ -39,11 +33,8 @@ djinni::swift::AnyValue SwiftSyncService_callListener(const djinni::swift::Param
     auto ret = inst->call_listener(std::move(_listener), std::move(_value));
     return ::djinni::swift::I32::fromCpp(ret);
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 djinni::swift::AnyValue SwiftSyncService_removeListener(const djinni::swift::ParameterList* params) try {
     auto inst = SwiftSyncService::toCpp(params->getValue(0));
@@ -51,11 +42,8 @@ djinni::swift::AnyValue SwiftSyncService_removeListener(const djinni::swift::Par
     inst->remove_listener(std::move(_listener));
     return djinni::swift::makeVoidValue();
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 djinni::swift::AnyValue SwiftSyncService_guard(const djinni::swift::ParameterList* params) try {
     auto inst = SwiftSyncService::toCpp(params->getValue(0));
@@ -63,11 +51,8 @@ djinni::swift::AnyValue SwiftSyncService_guard(const djinni::swift::ParameterLis
     auto ret = inst->guard(std::move(_listener));
     return ::djinni::swift::I32::fromCpp(ret);
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 djinni::swift::AnyValue SwiftSyncService_observe(const djinni::swift::ParameterList* params) try {
     auto inst = SwiftSyncService::toCpp(params->getValue(0));
@@ -75,11 +60,8 @@ djinni::swift::AnyValue SwiftSyncService_observe(const djinni::swift::ParameterL
     auto ret = inst->observe(std::move(_listener));
     return ::djinni::swift::FutureAdaptor<::djinni::swift::I32>::fromCpp(std::move(ret));
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 djinni::swift::AnyValue SwiftSyncService_findListener(const djinni::swift::ParameterList* params) try {
     auto inst = SwiftSyncService::toCpp(params->getValue(0));
@@ -87,22 +69,16 @@ djinni::swift::AnyValue SwiftSyncService_findListener(const djinni::swift::Param
     auto ret = inst->find_listener(std::move(_listener));
     return ::djinni::swift::OutcomeAdaptor<::djinni_generated_swift::SwiftSyncItem, ::djinni_generated_swift::CruxError>::fromCpp(ret);
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 djinni::swift::AnyValue SwiftSyncService_count(const djinni::swift::ParameterList* params) try {
     auto inst = SwiftSyncService::toCpp(params->getValue(0));
     auto ret = inst->count();
     return ::djinni::swift::I32::fromCpp(ret);
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 
 } // namespace djinni_generated_swift

@@ -9,13 +9,9 @@ namespace djinni_generated_swift {
 djinni::swift::AnyValue SwiftCxxFreeErrorListenerSwiftProxy::make(void* instance, djinni::swift::DispatchFunc dispatcher) try {
     return {std::make_shared<SwiftCxxFreeErrorListenerSwiftProxy>(instance, dispatcher)};
 }
-catch (const std::exception& e) {
-    dispatcher(instance, -1, nullptr, nullptr);
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
     dispatcher(instance, -1, nullptr, nullptr);
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 void SwiftCxxFreeErrorListenerSwiftProxy::on_error(models_test::CruxError error) {
     djinni::swift::ParameterList params;

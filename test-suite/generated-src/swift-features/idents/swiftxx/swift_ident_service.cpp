@@ -13,32 +13,23 @@ djinni::swift::AnyValue SwiftIdentService_init(const djinni::swift::ParameterLis
     auto ret = inst->init(std::move(_is), std::move(_internal));
     return ::djinni_generated_swift::Type::fromCpp(ret);
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 djinni::swift::AnyValue SwiftIdentService_deinit(const djinni::swift::ParameterList* params) try {
     auto inst = SwiftIdentService::toCpp(params->getValue(0));
     inst->deinit();
     return djinni::swift::makeVoidValue();
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 djinni::swift::AnyValue SwiftIdentService_create(const djinni::swift::ParameterList* params) try {
     auto ret = ::testsuite::SwiftIdentService::create();
     return ::djinni_generated_swift::SwiftIdentService::fromCpp(ret);
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 
 } // namespace djinni_generated_swift

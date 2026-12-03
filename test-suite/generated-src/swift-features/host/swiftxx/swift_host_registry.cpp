@@ -10,11 +10,8 @@ djinni::swift::AnyValue SwiftHostRegistry_create(const djinni::swift::ParameterL
     auto ret = ::testsuite::SwiftHostRegistry::create();
     return ::djinni_generated_swift::SwiftHostRegistry::fromCpp(ret);
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 djinni::swift::AnyValue SwiftHostRegistry_registerListener(const djinni::swift::ParameterList* params) try {
     auto inst = SwiftHostRegistry::toCpp(params->getValue(0));
@@ -22,11 +19,8 @@ djinni::swift::AnyValue SwiftHostRegistry_registerListener(const djinni::swift::
     inst->register_listener(std::move(_listener));
     return djinni::swift::makeVoidValue();
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 djinni::swift::AnyValue SwiftHostRegistry_notifyValue(const djinni::swift::ParameterList* params) try {
     auto inst = SwiftHostRegistry::toCpp(params->getValue(0));
@@ -34,11 +28,8 @@ djinni::swift::AnyValue SwiftHostRegistry_notifyValue(const djinni::swift::Param
     inst->notify_value(std::move(_value));
     return djinni::swift::makeVoidValue();
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 
 } // namespace djinni_generated_swift

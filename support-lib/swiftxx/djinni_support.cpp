@@ -142,7 +142,15 @@ DoubleResult getDoubleValue(const AnyValue& v) noexcept {
 
 ErrorValue getError(const AnyValue* ret) noexcept {
     const auto* e = ret != nullptr ? std::get_if<ErrorValue>(ret) : nullptr;
-    return e != nullptr ? *e : ErrorValue("the value is not an error");
+    if (e == nullptr) {
+        return ErrorValue("the value is not an error");
+    }
+    try {
+        return *e;
+    } catch (...) {
+        // The literal fits the inline buffer of std::string, so the error still gets to Swift when the memory is full.
+        return ErrorValue("std::bad_alloc", e->cause);
+    }
 }
 
 ProtocolWrapper::ProtocolWrapper(void* ctx, DispatchFunc dispatcher):

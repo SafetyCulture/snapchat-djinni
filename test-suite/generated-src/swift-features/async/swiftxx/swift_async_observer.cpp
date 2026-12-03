@@ -9,13 +9,9 @@ namespace djinni_generated_swift {
 djinni::swift::AnyValue SwiftAsyncObserverSwiftProxy::make(void* instance, djinni::swift::DispatchFunc dispatcher) try {
     return {std::make_shared<SwiftAsyncObserverSwiftProxy>(instance, dispatcher)};
 }
-catch (const std::exception& e) {
-    dispatcher(instance, -1, nullptr, nullptr);
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
     dispatcher(instance, -1, nullptr, nullptr);
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 void SwiftAsyncObserverSwiftProxy::on_item(const ::testsuite::SwiftAsyncItem & item) {
     djinni::swift::ParameterList params;

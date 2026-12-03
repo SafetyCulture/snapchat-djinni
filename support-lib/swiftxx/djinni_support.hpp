@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../cpp/describe_exception.hpp"
+
 #include <variant>
 #include <string>
 #include <vector>
@@ -29,10 +31,11 @@ struct ErrorValue: public std::exception {
     std::string msg;
     std::exception_ptr cause;
 
-    ErrorValue(const std::string& msg)
-        :msg(msg), cause(nullptr) {}
-    ErrorValue(const std::string& msg, std::exception_ptr cause)
-        :msg(msg), cause(cause) {}
+    // The message moves in, so a catch handler makes no copy that can fail when the memory is full.
+    ErrorValue(std::string msg)
+        :msg(std::move(msg)), cause(nullptr) {}
+    ErrorValue(std::string msg, std::exception_ptr cause)
+        :msg(std::move(msg)), cause(std::move(cause)) {}
     ErrorValue(const ErrorValue& other) = default;
     ErrorValue(ErrorValue&& other) = default;
 

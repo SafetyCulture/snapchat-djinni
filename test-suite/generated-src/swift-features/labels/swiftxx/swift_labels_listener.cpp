@@ -8,13 +8,9 @@ namespace djinni_generated_swift {
 djinni::swift::AnyValue SwiftLabelsListenerSwiftProxy::make(void* instance, djinni::swift::DispatchFunc dispatcher) try {
     return {std::make_shared<SwiftLabelsListenerSwiftProxy>(instance, dispatcher)};
 }
-catch (const std::exception& e) {
-    dispatcher(instance, -1, nullptr, nullptr);
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
     dispatcher(instance, -1, nullptr, nullptr);
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 void SwiftLabelsListenerSwiftProxy::on_event(int32_t a, int32_t inout, int32_t var, int32_t let) {
     djinni::swift::ParameterList params;

@@ -13,11 +13,8 @@ djinni::swift::AnyValue SwiftResultService_create(const djinni::swift::Parameter
     auto ret = ::testsuite::SwiftResultService::create();
     return ::djinni_generated_swift::SwiftResultService::fromCpp(ret);
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 djinni::swift::AnyValue SwiftResultService_echo(const djinni::swift::ParameterList* params) try {
     auto inst = SwiftResultService::toCpp(params->getValue(0));
@@ -25,11 +22,8 @@ djinni::swift::AnyValue SwiftResultService_echo(const djinni::swift::ParameterLi
     auto ret = inst->echo(std::move(_value));
     return ::djinni_generated_swift::Result::fromCpp(ret);
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 djinni::swift::AnyValue SwiftResultService_fetch(const djinni::swift::ParameterList* params) try {
     auto inst = SwiftResultService::toCpp(params->getValue(0));
@@ -37,44 +31,32 @@ djinni::swift::AnyValue SwiftResultService_fetch(const djinni::swift::ParameterL
     auto ret = inst->fetch(std::move(_value));
     return ::djinni::swift::OutcomeAdaptor<::djinni_generated_swift::Result, ::djinni_generated_swift::SwiftResultError>::fromCpp(ret);
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 djinni::swift::AnyValue SwiftResultService_load(const djinni::swift::ParameterList* params) try {
     auto inst = SwiftResultService::toCpp(params->getValue(0));
     auto ret = inst->load();
     return ::djinni::swift::FutureAdaptor<::djinni_generated_swift::Result>::fromCpp(std::move(ret));
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 djinni::swift::AnyValue SwiftResultService_ping(const djinni::swift::ParameterList* params) try {
     auto inst = SwiftResultService::toCpp(params->getValue(0));
     inst->ping();
     return djinni::swift::makeVoidValue();
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 djinni::swift::AnyValue SwiftResultService_plain(const djinni::swift::ParameterList* params) try {
     auto inst = SwiftResultService::toCpp(params->getValue(0));
     auto ret = inst->plain();
     return ::djinni::swift::I32::fromCpp(ret);
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 
 } // namespace djinni_generated_swift

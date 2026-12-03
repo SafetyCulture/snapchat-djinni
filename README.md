@@ -486,8 +486,18 @@ Async wrappers (`--swift-async-wrap`):
 - A C++ exception is never fatal. Without `--swift-error-type`, the generated
   proxy throws `DjinniError`, and the wrapper method gives it to the caller.
   `DjinniError.errorMessage` is the message of the exception. The shim catches
-  `std::exception` and every other exception type (the message of the latter is
-  `unknown C++ exception`). With `--swift-error-type`, see [Errors](#errors).
+  every exception type. `djinni::describeCurrentException()` in
+  `support-lib/cpp/describe_exception.hpp` makes the message:
+  - A `std::exception` gives its `what()`.
+  - A standard library exception gives its `what()` also when the catch of
+    `std::exception` misses it. This occurs when a static library built with
+    `-fno-rtti` has a hidden copy of the type info of `std::exception`.
+  - Another C++ type gives `unknown C++ exception (<type>)`, for example
+    `unknown C++ exception (int)`.
+  - A foreign exception gives `unknown C++ exception`.
+
+  A failed C++ future of Objective-C++ rejects the `DJFuture` with the same
+  message. With `--swift-error-type`, see [Errors](#errors).
 - Without `--swift-error-type`, a method that returns `outcome<T, E>` is
   `async throws -> T`. It throws `E` when C++ returns an error, and
   `DjinniError` when C++ throws.
@@ -1296,10 +1306,20 @@ them. Run them on a Mac before you merge a change to a Swift file:
 ./ci/swift-typecheck.sh        # three modes, and the whole Crux IDL with --swift-error-type
 ./ci/swift-cxx-free-check.sh   # --swift-cxx-free-api: verified interface and clients without C++ interop
 ./ci/swift-runtime-test.sh     # also --swift-legacy-records
+./ci/hidden-rtti-test.sh       # the message of a C++ exception when the image has hidden copies of the type info
 ```
 
 `ci/swift-runtime-test.sh` builds and runs its program with Xcode 26.5. Xcode 27
 fails in the code generator of the typed async closures of the program.
+
+`ci/hidden-rtti-test.sh` runs one C++ program on macOS and on the iOS simulator.
+It needs the iOS simulator SDK and a simulator device (default: `iPhone 17e`).
+Set `MITTI_MOBILE_ROOT` to a checkout that has the staged crux-lib-deps. Then the
+simulator program links `build_version.o` of the real rocksdb archive. Without
+the archive, the script uses a C++ file built with `-fno-rtti`.
+The script also runs a macOS program that makes the copy of a long error
+message fail. `getError` must then give `std::bad_alloc`, and the program must
+not stop.
 
 ### Objective-C checks (macOS)
 

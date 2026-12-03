@@ -516,7 +516,7 @@ func runAsyncTests() async throws {
         _ = try await service.failUnknown()
         check(false, "failUnknown must throw")
     } catch let error as DjinniError {
-        check(error.errorMessage.contains("unknown C++ exception"), "DjinniError message of an unknown exception: \(error.errorMessage)")
+        check(error.errorMessage == "unknown C++ exception (int)", "DjinniError message of an unknown exception: \(error.errorMessage)")
     }
     check(try await service.add(1, b: 1) == 2, "the wrapper works after a C++ exception")
 
