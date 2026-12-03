@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../cpp/describe_exception.hpp"
+
 #include <variant>
 #include <string>
 #include <vector>

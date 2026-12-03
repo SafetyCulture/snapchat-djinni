@@ -9,11 +9,8 @@ djinni::swift::AnyValue SwiftCxxFreePlainStatic_count(const djinni::swift::Param
     auto ret = ::testsuite::SwiftCxxFreePlainStatic::count();
     return ::djinni::swift::I32::fromCpp(ret);
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 
 } // namespace djinni_generated_swift

@@ -19,6 +19,7 @@
 #include "DJIMarshal+Private.h"
 #import "DJFuture.h"
 #import "../cpp/Future.hpp"
+#include "../cpp/describe_exception.hpp"
 
 #include <optional>
 #include <stdexcept>
@@ -33,10 +34,8 @@ inline NSException* objcExceptionFromCurrent() {
         throw;
     } catch (NSException* e) {
         return e;
-    } catch (const std::exception& e) {
-        return [NSException exceptionWithName:@"" reason:String::fromCpp(e.what()) userInfo:nil];
     } catch (...) {
-        return [NSException exceptionWithName:@"" reason:@"unknown C++ exception" userInfo:nil];
+        return [NSException exceptionWithName:@"" reason:String::fromCpp(describeCurrentException()) userInfo:nil];
     }
 }
 

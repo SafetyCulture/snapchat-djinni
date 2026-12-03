@@ -10,22 +10,15 @@ djinni::swift::AnyValue SwiftAsyncShared_value(const djinni::swift::ParameterLis
     auto ret = inst->value();
     return ::djinni::swift::I32::fromCpp(ret);
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 djinni::swift::AnyValue SwiftAsyncSharedSwiftProxy::make(void* instance, djinni::swift::DispatchFunc dispatcher) try {
     return {std::make_shared<SwiftAsyncSharedSwiftProxy>(instance, dispatcher)};
 }
-catch (const std::exception& e) {
-    dispatcher(instance, -1, nullptr, nullptr);
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
     dispatcher(instance, -1, nullptr, nullptr);
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 int32_t SwiftAsyncSharedSwiftProxy::value() {
     djinni::swift::ParameterList params;

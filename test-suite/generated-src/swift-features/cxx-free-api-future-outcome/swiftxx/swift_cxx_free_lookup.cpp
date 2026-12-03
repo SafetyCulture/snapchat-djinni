@@ -12,22 +12,16 @@ djinni::swift::AnyValue SwiftCxxFreeLookup_create(const djinni::swift::Parameter
     auto ret = ::testsuite::SwiftCxxFreeLookup::create();
     return ::djinni_generated_swift::SwiftCxxFreeLookup::fromCpp(ret);
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 djinni::swift::AnyValue SwiftCxxFreeLookup_ext(const djinni::swift::ParameterList* params) try {
     auto inst = SwiftCxxFreeLookup::toCpp(params->getValue(0));
     auto ret = inst->ext();
     return ::djinni::swift::FutureAdaptor<::djinni::swift::OutcomeAdaptor<::djinni::swift::I32, models_test::CruxErrorAdaptor>>::fromCpp(std::move(ret));
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 
 } // namespace djinni_generated_swift

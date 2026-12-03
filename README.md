@@ -486,8 +486,18 @@ Async wrappers (`--swift-async-wrap`):
 - A C++ exception is never fatal. Without `--swift-error-type`, the generated
   proxy throws `DjinniError`, and the wrapper method gives it to the caller.
   `DjinniError.errorMessage` is the message of the exception. The shim catches
-  `std::exception` and every other exception type (the message of the latter is
-  `unknown C++ exception`). With `--swift-error-type`, see [Errors](#errors).
+  every exception type. `djinni::describeCurrentException()` in
+  `support-lib/cpp/describe_exception.hpp` makes the message:
+  - A `std::exception` gives its `what()`.
+  - A standard library exception gives its `what()` also when the catch of
+    `std::exception` misses it. This occurs when a static library built with
+    `-fno-rtti` has a hidden copy of the type info of `std::exception`.
+  - Another C++ type gives `unknown C++ exception (<type>)`, for example
+    `unknown C++ exception (int)`.
+  - A foreign exception gives `unknown C++ exception`.
+
+  A failed C++ future of Objective-C++ rejects the `DJFuture` with the same
+  message. With `--swift-error-type`, see [Errors](#errors).
 - Without `--swift-error-type`, a method that returns `outcome<T, E>` is
   `async throws -> T`. It throws `E` when C++ returns an error, and
   `DjinniError` when C++ throws.

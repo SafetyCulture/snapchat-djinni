@@ -10,11 +10,8 @@ djinni::swift::AnyValue SwiftLabelsService_create(const djinni::swift::Parameter
     auto ret = ::testsuite::SwiftLabelsService::create();
     return ::djinni_generated_swift::SwiftLabelsService::fromCpp(ret);
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 djinni::swift::AnyValue SwiftLabelsService_call(const djinni::swift::ParameterList* params) try {
     auto inst = SwiftLabelsService::toCpp(params->getValue(0));
@@ -25,11 +22,8 @@ djinni::swift::AnyValue SwiftLabelsService_call(const djinni::swift::ParameterLi
     auto ret = inst->call(std::move(_a), std::move(_inout), std::move(_var), std::move(_let));
     return ::djinni::swift::I32::fromCpp(ret);
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 djinni::swift::AnyValue SwiftLabelsService_firstInout(const djinni::swift::ParameterList* params) try {
     auto inst = SwiftLabelsService::toCpp(params->getValue(0));
@@ -37,11 +31,8 @@ djinni::swift::AnyValue SwiftLabelsService_firstInout(const djinni::swift::Param
     auto ret = inst->first_inout(std::move(_inout));
     return ::djinni::swift::I32::fromCpp(ret);
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 djinni::swift::AnyValue SwiftLabelsService_firstVar(const djinni::swift::ParameterList* params) try {
     auto inst = SwiftLabelsService::toCpp(params->getValue(0));
@@ -49,11 +40,8 @@ djinni::swift::AnyValue SwiftLabelsService_firstVar(const djinni::swift::Paramet
     auto ret = inst->first_var(std::move(_var));
     return ::djinni::swift::I32::fromCpp(ret);
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 djinni::swift::AnyValue SwiftLabelsService_firstLet(const djinni::swift::ParameterList* params) try {
     auto inst = SwiftLabelsService::toCpp(params->getValue(0));
@@ -61,11 +49,8 @@ djinni::swift::AnyValue SwiftLabelsService_firstLet(const djinni::swift::Paramet
     auto ret = inst->first_let(std::move(_let));
     return ::djinni::swift::I32::fromCpp(ret);
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 djinni::swift::AnyValue SwiftLabelsService_echo(const djinni::swift::ParameterList* params) try {
     auto inst = SwiftLabelsService::toCpp(params->getValue(0));
@@ -73,11 +58,8 @@ djinni::swift::AnyValue SwiftLabelsService_echo(const djinni::swift::ParameterLi
     auto ret = inst->echo(std::move(_value));
     return ::djinni_generated_swift::SwiftLabelsRecord::fromCpp(ret);
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 
 } // namespace djinni_generated_swift

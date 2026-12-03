@@ -10,11 +10,8 @@ djinni::swift::AnyValue SwiftAsyncChild_name(const djinni::swift::ParameterList*
     auto ret = inst->name();
     return ::djinni::swift::String::fromCpp(ret);
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 
 } // namespace djinni_generated_swift

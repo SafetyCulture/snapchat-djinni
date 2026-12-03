@@ -14,11 +14,8 @@ djinni::swift::AnyValue SwiftInternalService_create(const djinni::swift::Paramet
     auto ret = ::testsuite::SwiftInternalService::create();
     return ::djinni_generated_swift::SwiftInternalService::fromCpp(ret);
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 djinni::swift::AnyValue SwiftInternalService_item(const djinni::swift::ParameterList* params) try {
     auto inst = SwiftInternalService::toCpp(params->getValue(0));
@@ -26,11 +23,8 @@ djinni::swift::AnyValue SwiftInternalService_item(const djinni::swift::Parameter
     auto ret = inst->item(std::move(_id));
     return ::djinni_generated_swift::SwiftInternalItem::fromCpp(ret);
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 djinni::swift::AnyValue SwiftInternalService_watch(const djinni::swift::ParameterList* params) try {
     auto inst = SwiftInternalService::toCpp(params->getValue(0));
@@ -38,22 +32,16 @@ djinni::swift::AnyValue SwiftInternalService_watch(const djinni::swift::Paramete
     inst->watch(std::move(_observer));
     return djinni::swift::makeVoidValue();
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 djinni::swift::AnyValue SwiftInternalService_color(const djinni::swift::ParameterList* params) try {
     auto inst = SwiftInternalService::toCpp(params->getValue(0));
     auto ret = inst->color();
     return ::djinni_generated_swift::SwiftInternalColor::fromCpp(ret);
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 djinni::swift::AnyValue SwiftInternalService_find(const djinni::swift::ParameterList* params) try {
     auto inst = SwiftInternalService::toCpp(params->getValue(0));
@@ -61,11 +49,8 @@ djinni::swift::AnyValue SwiftInternalService_find(const djinni::swift::Parameter
     auto ret = inst->find(std::move(_id));
     return ::djinni::swift::OutcomeAdaptor<::djinni_generated_swift::SwiftInternalItem, ::djinni_generated_swift::SwiftInternalFailure>::fromCpp(ret);
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 
 } // namespace djinni_generated_swift

@@ -112,7 +112,7 @@ void nonStdExceptionRejects() {
     djinni::Promise<std::string> p;
     DJFuture* f = djinni::FutureAdaptor<djinni::String>::fromCpp(p.getFuture());
     p.setException(std::make_exception_ptr(42));
-    expectRejected("non-std-exception", f, @"unknown C++ exception");
+    expectRejected("non-std-exception", f, @"unknown C++ exception (int)");
 }
 
 void failedVoidFutureRejects() {
@@ -126,7 +126,7 @@ void nonStdExceptionRejectsVoidFuture() {
     djinni::Promise<void> p;
     DJFuture* f = djinni::FutureAdaptor<djinni::Void>::fromCpp(p.getFuture());
     p.setException(std::make_exception_ptr(42));
-    expectRejected("void-non-std-exception", f, @"unknown C++ exception");
+    expectRejected("void-non-std-exception", f, @"unknown C++ exception (int)");
 }
 
 void voidFutureResolves() {

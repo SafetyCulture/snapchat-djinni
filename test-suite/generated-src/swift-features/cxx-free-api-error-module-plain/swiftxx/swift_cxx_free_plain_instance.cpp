@@ -11,22 +11,16 @@ djinni::swift::AnyValue SwiftCxxFreePlainInstance_ping(const djinni::swift::Para
     auto ret = inst->ping();
     return ::djinni::swift::I32::fromCpp(ret);
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 djinni::swift::AnyValue SwiftCxxFreePlainInstance_item(const djinni::swift::ParameterList* params) try {
     auto inst = SwiftCxxFreePlainInstance::toCpp(params->getValue(0));
     auto ret = inst->item();
     return ::djinni_generated_swift::SwiftCxxFreePlainItem::fromCpp(ret);
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 
 } // namespace djinni_generated_swift

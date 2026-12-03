@@ -10,33 +10,23 @@ djinni::swift::AnyValue SwiftNamingStaticHost_makeDefault(const djinni::swift::P
     auto ret = ::testsuite::SwiftNamingStaticHost::make_default();
     return ::djinni::swift::I32::fromCpp(ret);
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 djinni::swift::AnyValue SwiftNamingStaticHost_echoFields(const djinni::swift::ParameterList* params) try {
     auto _fields = ::djinni_generated_swift::SwiftNamingFields::toCpp(params->getValue(0));
     auto ret = ::testsuite::SwiftNamingStaticHost::echo_fields(std::move(_fields));
     return ::djinni_generated_swift::SwiftNamingFields::fromCpp(ret);
 }
-catch (const std::exception& e) {
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 djinni::swift::AnyValue SwiftNamingStaticHostSwiftProxy::make(void* instance, djinni::swift::DispatchFunc dispatcher) try {
     return {std::make_shared<SwiftNamingStaticHostSwiftProxy>(instance, dispatcher)};
 }
-catch (const std::exception& e) {
-    dispatcher(instance, -1, nullptr, nullptr);
-    return {djinni::swift::ErrorValue{ e.what(), std::current_exception()}};
-}
 catch (...) {
     dispatcher(instance, -1, nullptr, nullptr);
-    return {djinni::swift::ErrorValue{ "unknown C++ exception", std::current_exception()}};
+    return {djinni::swift::ErrorValue{ djinni::describeCurrentException(), std::current_exception()}};
 }
 void SwiftNamingStaticHostSwiftProxy::on_value(int32_t value) {
     djinni::swift::ParameterList params;

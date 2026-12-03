@@ -2,6 +2,7 @@
 
 #include "djinni_support.hpp"
 #include "../cpp/Future.hpp"
+#include "../cpp/describe_exception.hpp"
 
 #include <atomic>
 #include <optional>
@@ -54,10 +55,8 @@ struct CppFutureHolder: AbstractCppFutureHolder {
                 result = getFutureResult(f);
             } catch (const ErrorValue& e) {
                 result = e;
-            } catch (const std::exception& e) {
-                result = ErrorValue{e.what(), std::current_exception()};
             } catch (...) {
-                result = ErrorValue{"unknown C++ exception", std::current_exception()};
+                result = ErrorValue{djinni::describeCurrentException(), std::current_exception()};
             }
             cb(ctx, &result);
         });
