@@ -67,11 +67,33 @@ template <typename T> static inline bool is_expired(T* ptr) { return !ptr; }
  * In the types below, "Impl" refers to some interface that is being wrapped, and Proxy refers
  * to the generated other-language object that wraps it.
  */
+namespace detail {
+
+template <typename Traits>
+struct ProxyCacheKeyHash {
+    using Key = std::pair<std::type_index, typename Traits::UnowningImplPointer>;
+    std::size_t operator()(const Key & k) const {
+        return k.first.hash_code() ^ typename Traits::UnowningImplPointerHash{}(k.second);
+    }
+};
+
+template <typename Traits>
+struct ProxyCacheKeyEqual {
+    using Key = std::pair<std::type_index, typename Traits::UnowningImplPointer>;
+    bool operator()(const Key & lhs, const Key & rhs) const {
+        return lhs.first == rhs.first
+            && typename Traits::UnowningImplPointerEqual{}(lhs.second, rhs.second);
+    }
+};
+
+} // namespace detail
+
 template <typename Traits>
 class ProxyCache<Traits>::Pimpl {
     using Key = std::pair<std::type_index, UnowningImplPointer>;
 
 public:
+    Pimpl() = default;
     /*
      * Look up an object in the proxy cache, and create a new one if not found.
      *
@@ -149,25 +171,12 @@ public:
     }
 
 private:
-    struct KeyHash {
-        std::size_t operator()(const Key & k) const {
-            return k.first.hash_code() ^ UnowningImplPointerHash{}(k.second);
-        }
-    };
-
-    struct KeyEqual {
-        bool operator()(const Key & lhs, const Key & rhs) const {
-            return lhs.first == rhs.first
-                && UnowningImplPointerEqual{}(lhs.second, rhs.second);
-        }
-    };
-
-    std::unordered_map<Key, WeakProxyPointer, KeyHash, KeyEqual> m_mapping;
+    std::unordered_map<
+        Key,
+        WeakProxyPointer,
+        detail::ProxyCacheKeyHash<Traits>,
+        detail::ProxyCacheKeyEqual<Traits>> m_mapping;
     std::mutex m_mutex;
-
-    // Only ProxyCache<Traits>::get_base() can allocate these objects.
-    Pimpl() = default;
-    friend class ProxyCache<Traits>;
 };
 
 template <typename Traits>
@@ -188,7 +197,7 @@ void ProxyCache<Traits>::cleanup(const std::shared_ptr<Pimpl> & base,
  */
 template <typename Traits>
 auto ProxyCache<Traits>::get_base() -> const std::shared_ptr<Pimpl> & {
-    static const std::shared_ptr<Pimpl> instance(new Pimpl);
+    static const std::shared_ptr<Pimpl> instance = std::make_shared<Pimpl>();
     // Return by const-ref. This is safe to call any time except during static destruction.
     // Returning by reference lets us avoid touching the refcount unless needed.
     return instance;

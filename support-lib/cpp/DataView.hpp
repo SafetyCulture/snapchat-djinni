@@ -19,26 +19,38 @@
 #include <cstddef>
 #include <cstdint>
 
+#if defined(__has_cpp_attribute)
+  #if __has_cpp_attribute(gsl::Pointer)
+    #define DJINNI_GSL_POINTER [[gsl::Pointer]]
+  #else
+    #define DJINNI_GSL_POINTER
+  #endif
+#else
+  #define DJINNI_GSL_POINTER
+#endif
+
 namespace djinni {
 
-class DataView {
+class DJINNI_GSL_POINTER DataView {
 public:
-    DataView(const uint8_t* p, size_t len) : _buf(const_cast<uint8_t*>(p)), _len(len) {}
+    DataView(const uint8_t* p, size_t len) noexcept : _buf(p), _len(len) {}
 
-    DataView(DataView&&) = default;
+    DataView(DataView&&) noexcept = default;
 
-    DataView(const DataView&) = default;
+    DataView(const DataView&) noexcept = default;
 
-    uint8_t* buf() const {
+    const uint8_t* buf() const noexcept {
         return _buf;
     }
-    size_t len() const {
+    size_t len() const noexcept {
         return _len;
     }
 
 private:
-    uint8_t* _buf;
-    const size_t _len;
+    const uint8_t* _buf = nullptr;
+    const size_t _len = 0;
 };
 
 } // namespace djinni
+
+#undef DJINNI_GSL_POINTER

@@ -31,11 +31,11 @@ struct NativeDataView {
             // GetDirectBufferCapacity() returns -1 when the ByteBuffer is not direct
             throw std::invalid_argument("ByteBuffer is not allocated with allocateDirect()");
         }
-        return DataView(reinterpret_cast<uint8_t*>(jniEnv->GetDirectBufferAddress(o)), static_cast<size_t>(size));
+        return DataView(reinterpret_cast<const uint8_t*>(jniEnv->GetDirectBufferAddress(o)), static_cast<size_t>(size));
     }
 
     static ::djinni::LocalRef<JniType> fromCpp(JNIEnv* jniEnv, const CppType& c) {
-        jobject bufObj = jniEnv->NewDirectByteBuffer(c.buf(), c.len());
+        jobject bufObj = jniEnv->NewDirectByteBuffer(const_cast<uint8_t*>(c.buf()), c.len());
         return ::djinni::LocalRef<JniType>(bufObj);
     }
 

@@ -135,7 +135,7 @@ public:
     class Handle {
     public:
         struct Tag {
-            explicit Tag(const std::type_index & tag) : value(tag) {}
+            explicit Tag(const std::type_index & tag) noexcept : value(tag) {}
             const std::type_index value;
         };
 
@@ -154,7 +154,7 @@ public:
     private:
         const std::shared_ptr<Pimpl> m_cache;
         const std::type_index m_tag;
-        T m_obj;
+        T m_obj{};
     };
 
     /*

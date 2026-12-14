@@ -33,7 +33,9 @@ public:
     explicit DataRefObjc(const void* data, size_t len) {
         _mutableData = CFDataCreateMutable(kCFAllocatorDefault, len);
         assert(_mutableData != nullptr);
-        CFDataAppendBytes(_mutableData, reinterpret_cast<const uint8_t*>(data), len);
+        if (len > 0 && data != nullptr) {
+            CFDataAppendBytes(_mutableData, reinterpret_cast<const uint8_t*>(data), len);
+        }
         _data = _mutableData;
     }
     // take over a std::vector's buffer without copying it
@@ -65,8 +67,10 @@ public:
         CFRetain(_data);
     }
     DataRefObjc(const DataRefObjc&) = delete;
-    ~DataRefObjc() {
-        CFRelease(_data);
+    ~DataRefObjc() override {
+        if (_data != nullptr) {
+            CFRelease(_data);
+        }
     }
 
     const uint8_t* buf() const override {
@@ -88,8 +92,8 @@ public:
     }
 
 private:
-    CFDataRef _data;
-    CFMutableDataRef _mutableData;
+    CFDataRef _data = nullptr;
+    CFMutableDataRef _mutableData = nullptr;
 
     void allocate(size_t len) {
         _mutableData = CFDataCreateMutable(kCFAllocatorDefault, len);
@@ -107,7 +111,7 @@ private:
         auto buf = reinterpret_cast<const uint8_t*>(p->data());
         auto len = p->size();
         context.info = p;
-        context.deallocate = [](void* ptr, void* info) {
+        context.deallocate = [](void*, void* info) {
             // delete the wrapped object
             auto* p = reinterpret_cast<DataObj*>(info);
             delete p;

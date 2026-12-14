@@ -58,9 +58,9 @@ public:
         virtual uint8_t* mutableBuf() = 0;
     };
 
-    DataRef() = default;
+    DataRef() noexcept = default;
     DataRef(const DataRef&) = default;
-    DataRef(DataRef&&) = default;
+    DataRef(DataRef&&) noexcept = default;
     
     // initialize with empty buffer
     explicit DataRef(size_t len);
@@ -85,7 +85,7 @@ public:
 #endif
 
     DataRef& operator=(const DataRef&) = default;
-    DataRef& operator=(DataRef&&) = default;
+    DataRef& operator=(DataRef&&) noexcept = default;
     
     const uint8_t* buf() const {
         return _impl ? _impl->buf() : nullptr;
@@ -105,7 +105,7 @@ public:
     }
 
 private:
-    std::shared_ptr<Impl> _impl;
+    std::shared_ptr<Impl> _impl{};
 };
 
 } // namespace djinni

@@ -80,7 +80,7 @@ struct ValueHolder<void> {
 };
 
 template<typename T>
-struct SharedState;
+class SharedState;
 
 // A simple type erased function container. It would be nice if std::function<>
 // supports move only lambdas.
@@ -92,8 +92,9 @@ struct ValueHandlerBase {
 template <typename T, typename F>
 class ValueHandler : public ValueHandlerBase<T> {
 public:
-    ValueHandler(F&& f) : _f(std::forward<F>(f)) {}
-    ValueHandler(ValueHandler&& other) : _f(std::move(other._f)) {}
+    explicit ValueHandler(F&& f) : _f(std::forward<F>(f)) {}
+    ValueHandler(ValueHandler&& other) noexcept(std::is_nothrow_move_constructible_v<std::decay_t<F>>)
+        : _f(std::move(other._f)) {}
     void call (const std::shared_ptr<SharedState<T>>& s) override {
         _f(s);
     }
@@ -107,15 +108,98 @@ static auto createValueHandler(FUNC&& f) {
 
 // The shared state object that links the promise and future objects
 template<typename T>
-struct SharedState: ValueHolder<T> {
-    std::condition_variable cv;
-    std::mutex mutex;
-    std::exception_ptr exception;
-    std::unique_ptr<ValueHandlerBase<T>> handler;
-
+class SharedState {
+public:
     bool isReady() const {
-        return this->value.has_value() || exception != nullptr;
+        std::unique_lock lk(_mutex);
+        return isReadyLocked();
     }
+
+    void wait() const {
+        std::unique_lock lk(_mutex);
+#if defined(__EMSCRIPTEN__)
+        assert(isReadyLocked()); // in wasm we must not block and wait
+#else
+        _cv.wait(lk, [this] { return isReadyLocked(); });
+#endif
+    }
+
+    T get() {
+        std::unique_lock lk(_mutex);
+#if defined(__EMSCRIPTEN__)
+        assert(isReadyLocked()); // in wasm we must not block and wait
+#else
+        _cv.wait(lk, [this] { return isReadyLocked(); });
+#endif
+        if (!_exception) {
+            return _holder.getValueUnsafe();
+        } else {
+            std::rethrow_exception(_exception);
+        }
+    }
+
+    std::unique_ptr<ValueHandlerBase<T>> completeWithValue(const typename ValueHolder<T>::type& val) {
+        std::unique_ptr<ValueHandlerBase<T>> handler;
+        {
+            std::lock_guard lk(_mutex);
+            _holder.value = val;
+            handler = std::move(_handler);
+        }
+        if (!handler) {
+            _cv.notify_all();
+        }
+        return handler;
+    }
+
+    std::unique_ptr<ValueHandlerBase<T>> completeWithValue(typename ValueHolder<T>::type&& val) {
+        std::unique_ptr<ValueHandlerBase<T>> handler;
+        {
+            std::lock_guard lk(_mutex);
+            _holder.value = std::move(val);
+            handler = std::move(_handler);
+        }
+        if (!handler) {
+            _cv.notify_all();
+        }
+        return handler;
+    }
+
+    std::unique_ptr<ValueHandlerBase<T>> completeWithException(std::exception_ptr ex) {
+        std::unique_ptr<ValueHandlerBase<T>> handler;
+        {
+            std::lock_guard lk(_mutex);
+            _exception = std::move(ex);
+            handler = std::move(_handler);
+        }
+        if (!handler) {
+            _cv.notify_all();
+        }
+        return handler;
+    }
+
+    template <typename MakeHandler>
+    bool installHandlerIfPending(
+        MakeHandler&& makeHandler,
+        std::unique_ptr<ValueHandlerBase<T>>& replaced) {
+        std::unique_lock lk(_mutex);
+        if (isReadyLocked()) {
+            return false;
+        }
+        replaced = std::move(_handler);
+        _handler = makeHandler();
+        return true;
+    }
+
+private:
+    bool isReadyLocked() const {
+        return _holder.value.has_value() || _exception != nullptr;
+    }
+
+    mutable std::condition_variable _cv;
+    mutable std::mutex _mutex;
+    ValueHolder<T> _holder{};
+    std::exception_ptr _exception;
+    std::unique_ptr<ValueHandlerBase<T>> _handler;
 };
 
 template<typename T>
@@ -125,7 +209,9 @@ using SharedStatePtr = std::shared_ptr<SharedState<T>>;
 template <typename T>
 class PromiseBase {
 public:
-    PromiseBase() = default;
+    PromiseBase()
+        : _sharedState(std::make_shared<SharedState<T>>()),
+          _sharedStateReadOnly(_sharedState) {}
     PromiseBase(PromiseBase&& other) noexcept
         : _sharedState(std::move(other._sharedState)), _sharedStateReadOnly(std::move(other._sharedStateReadOnly)) {}
     PromiseBase& operator=(PromiseBase&& other) noexcept {
@@ -193,13 +279,13 @@ protected:
     // object, then the handler routine specified by `then()` will immediately
     // be called in the current thread.
     void setValue(const typename ValueHolder<T>::type& val) {
-        updateAndCallResultHandler([&] (const detail::SharedStatePtr<T>& sharedState) {
-            sharedState->value = val;
+        completeAndCallResultHandler([&](const detail::SharedStatePtr<T>& sharedState) {
+            return sharedState->completeWithValue(val);
         });
     }
     void setValue(typename ValueHolder<T>::type&& val) {
-        updateAndCallResultHandler([&] (const detail::SharedStatePtr<T>& sharedState) {
-            sharedState->value = std::move(val);
+        completeAndCallResultHandler([&](const detail::SharedStatePtr<T>& sharedState) {
+            return sharedState->completeWithValue(std::move(val));
         });
     }
     template <typename E>
@@ -210,31 +296,23 @@ protected:
         setException(std::make_exception_ptr(ex));
     }
     void setException(std::exception_ptr ex) {
-        updateAndCallResultHandler([&] (const detail::SharedStatePtr<T>& sharedState) {
-            sharedState->exception = ex;
+        completeAndCallResultHandler([&](const detail::SharedStatePtr<T>& sharedState) {
+            return sharedState->completeWithException(std::move(ex));
         });
     }
 private:
-    detail::SharedStatePtr<T> _sharedState = std::make_shared<SharedState<T>>();
-    detail::SharedStatePtr<T> _sharedStateReadOnly = _sharedState; // allow calling getFuture() after setValue()
+    detail::SharedStatePtr<T> _sharedState{};
+    detail::SharedStatePtr<T> _sharedStateReadOnly{}; // allow calling getFuture() after setValue()
 
-    template <typename UpdateFunc>
-    void updateAndCallResultHandler(UpdateFunc&& updater) {
+    template <typename CompleteFunc>
+    void completeAndCallResultHandler(CompleteFunc&& completer) {
         detail::SharedStatePtr<T> sharedState;
         sharedState = std::atomic_exchange(&_sharedState, sharedState);
         assert(sharedState);    // a second call will trigger assertion
-        std::unique_ptr<ValueHandlerBase<T>> handler;
-        {
-            std::lock_guard lk(sharedState->mutex);
-            updater(sharedState);
-            handler = std::move(sharedState->handler);
-        }
+        auto handler = completer(sharedState);
         if (handler) {
             // handler already assigned, call it inline
             handler->call(sharedState);
-        } else {
-            // otherwise unblock potential waiters
-            sharedState->cv.notify_all();
         }
     }
 
@@ -292,7 +370,7 @@ class Future {
     template<typename U>
     friend class detail::PromiseBase;
     // not user constructable
-    Future(detail::SharedStatePtr<T> sharedState) : _sharedState(sharedState) {}
+    explicit Future(detail::SharedStatePtr<T> sharedState) noexcept : _sharedState(std::move(sharedState)) {}
 public:
     // moveable
     Future(Future&& other) noexcept = default;
@@ -308,19 +386,13 @@ public:
     bool isReady() const {
         auto sharedState = std::atomic_load(&_sharedState);
         assert(sharedState);    // call on invalid future will trigger assertion
-        std::unique_lock lk(sharedState->mutex);
         return sharedState->isReady();
     }
     // wait until future becomes `isReady()`
     void wait() const {
         auto sharedState = std::atomic_load(&_sharedState);
         assert(sharedState);    // call on invalid future will trigger assertion
-        std::unique_lock lk(sharedState->mutex);
-#if defined(__EMSCRIPTEN__)
-        assert(sharedState->isReady()); // in wasm we must not block and wait
-#else
-        sharedState->cv.wait(lk, [state = sharedState] {return state->isReady();});
-#endif
+        sharedState->wait();
     }
     // wait until future becomes `isReady()` and return the result. This can
     // only be called once.
@@ -328,17 +400,7 @@ public:
         detail::SharedStatePtr<T> sharedState;
         sharedState = std::atomic_exchange(&_sharedState, sharedState);
         assert(sharedState);    // call on invalid future will trigger assertion
-        std::unique_lock lk(sharedState->mutex);
-#if defined(__EMSCRIPTEN__)
-        assert(sharedState->isReady()); // in wasm we must not block and wait
-#else
-        sharedState->cv.wait(lk, [state = sharedState] {return state->isReady();});
-#endif
-        if (!sharedState->exception) {
-            return sharedState->getValueUnsafe();
-        } else {
-            std::rethrow_exception(sharedState->exception);
-        }
+        return sharedState->get();
     }
     // If at the moment of calling `then()`, the result (or exception) is
     // already available, then the handler routine will immediately be called in
@@ -375,22 +437,13 @@ public:
                 nextPromise->setValue(std::move(*result));
             }
         };
-        detail::SharedStatePtr<T> sharedStateForReadyFuture;
         // Destroy a replaced handler after the unlock: its broken next promise runs handlers that can take this lock.
-        decltype(sharedState->handler) replaced;
-        {
-            std::unique_lock lk(sharedState->mutex);
-            if (sharedState->isReady()) {
-                // result already available
-                sharedStateForReadyFuture = std::move(sharedState);
-            } else {
-                // result not yet available
-                replaced = std::move(sharedState->handler);
-                sharedState->handler = detail::createValueHandler<T>(std::move(continuation));
-            }
-        }
-        if (sharedStateForReadyFuture) {
-            continuation(sharedStateForReadyFuture);
+        std::unique_ptr<detail::ValueHandlerBase<T>> replaced;
+        const bool installed = sharedState->installHandlerIfPending(
+            [&] { return detail::createValueHandler<T>(std::move(continuation)); },
+            replaced);
+        if (!installed) {
+            continuation(std::move(sharedState));
         }
         return nextFuture;
     }
@@ -491,9 +544,9 @@ Future<T> detail::PromiseBase<T>::getFuture() {
 template <typename U>
 Future<void> combine(U&& futures, size_t c) {
     struct Context {
-        std::atomic<size_t> counter;
+        std::atomic<size_t> counter{0};
         Promise<void> promise;
-        Context(size_t c) : counter(c) {}
+        explicit Context(size_t c) noexcept : counter(c) {}
     };
     auto context = std::make_shared<Context>(c);
     auto future = context->promise.getFuture();
@@ -502,7 +555,7 @@ Future<void> combine(U&& futures, size_t c) {
         return future;
     }
     for (auto& f: futures) {
-        f.then([context] (auto f) {
+        f.then([context] (auto) {
             if (--(context->counter) == 0) {
                 context->promise.setValue();
             }

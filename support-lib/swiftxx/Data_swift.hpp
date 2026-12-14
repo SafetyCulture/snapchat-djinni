@@ -25,8 +25,8 @@ public:
 // A DataRef value owns one reference to its CFData until the value is destroyed. A conversion that throws before it
 // consumes the value therefore does not leak the reference, in both directions.
 struct DataRefHolder: OpaqueValue {
-    CFDataRef data;
-    bool isMutable;
+    CFDataRef data = nullptr;
+    bool isMutable = false;
     // Takes a new reference
     DataRefHolder(CFDataRef data, bool isMutable);
     ~DataRefHolder() override;

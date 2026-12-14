@@ -463,7 +463,7 @@ struct expected_storage_base {
     unexpected<E> m_unexpect;
     char m_no_init;
   };
-  bool m_has_val;
+  bool m_has_val = false;
 };
 
 // This specialization is for when both `T` and `E` are trivially-destructible,
@@ -504,7 +504,7 @@ template <class T, class E> struct expected_storage_base<T, E, true, true> {
     unexpected<E> m_unexpect;
     char m_no_init;
   };
-  bool m_has_val;
+  bool m_has_val = false;
 };
 
 // T is trivial, E is not.
@@ -550,7 +550,7 @@ template <class T, class E> struct expected_storage_base<T, E, true, false> {
     unexpected<E> m_unexpect;
     char m_no_init;
   };
-  bool m_has_val;
+  bool m_has_val = false;
 };
 
 // E is trivial, T is not.
@@ -594,7 +594,7 @@ template <class T, class E> struct expected_storage_base<T, E, false, true> {
     unexpected<E> m_unexpect;
     char m_no_init;
   };
-  bool m_has_val;
+  bool m_has_val = false;
 };
 
 // `T` is `void`, `E` is trivially-destructible
@@ -624,7 +624,7 @@ template <class E> struct expected_storage_base<void, E, false, true> {
     unexpected<E> m_unexpect;
     dummy m_val;
   };
-  bool m_has_val;
+  bool m_has_val = false;
 };
 
 // `T` is `void`, `E` is not trivially-destructible
@@ -658,7 +658,7 @@ template <class E> struct expected_storage_base<void, E, false, false> {
     unexpected<E> m_unexpect;
     char m_dummy;
   };
-  bool m_has_val;
+  bool m_has_val = false;
 };
 
 // This base class provides some handy member functions which can be used in

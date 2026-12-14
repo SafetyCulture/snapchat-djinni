@@ -46,18 +46,15 @@ private:
     std::vector<uint8_t> _storage;
 };
 
-DataRef::DataRef(size_t len) {
-    _impl = std::make_shared<DataRefCpp>(len);
+DataRef::DataRef(size_t len) : _impl(std::make_shared<DataRefCpp>(len)) {}
+
+DataRef::DataRef(const void* data, size_t len) : _impl(std::make_shared<DataRefCpp>(len)) {
+    if (len > 0 && data != nullptr) {
+        std::memcpy(mutableBuf(), data, len);
+    }
 }
 
-DataRef::DataRef(const void* data, size_t len) {
-    _impl = std::make_shared<DataRefCpp>(len);
-    memcpy(mutableBuf(), data, len);
-}
-
-DataRef::DataRef(std::vector<uint8_t>&& vec) {
-    _impl = std::make_shared<DataRefCpp>(std::move(vec));
-}
+DataRef::DataRef(std::vector<uint8_t>&& vec) : _impl(std::make_shared<DataRefCpp>(std::move(vec))) {}
 
 DataRef::DataRef(std::string&& str) : DataRef(str.data(), str.size()) {}
 

@@ -2,11 +2,12 @@
 
 #include <cxxabi.h>
 
+#include <array>
 #include <cstdlib>
-#include <cstring>
 #include <exception>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <typeinfo>
 
 namespace djinni {
@@ -14,8 +15,8 @@ namespace djinni {
 namespace detail {
 
 // Each type gets std::exception only through single non-virtual bases, so the base is at the start of the object.
-inline bool isStdExceptionAtOffsetZero(const char* name) noexcept {
-    static constexpr const char* names[] = {
+inline bool isStdExceptionAtOffsetZero(std::string_view name) noexcept {
+    static constexpr std::array<std::string_view, 25> names = {{
         "St9bad_alloc",
         "St20bad_array_new_length",
         "St8bad_cast",
@@ -41,9 +42,9 @@ inline bool isStdExceptionAtOffsetZero(const char* name) noexcept {
         "NSt3__111regex_errorE",
         "NSt3__112format_errorE",
         "NSt3__14__fs10filesystem16filesystem_errorE",
-    };
-    for (const char* candidate : names) {
-        if (std::strcmp(candidate, name) == 0) {
+    }};
+    for (std::string_view candidate : names) {
+        if (candidate == name) {
             return true;
         }
     }
@@ -51,12 +52,15 @@ inline bool isStdExceptionAtOffsetZero(const char* name) noexcept {
 }
 
 inline std::string demangledTypeName(const char* name) {
+    if (name == nullptr) {
+        return "unknown";
+    }
     int status = 0;
     std::unique_ptr<char, void (*)(void*)> demangled(abi::__cxa_demangle(name, nullptr, nullptr, &status), std::free);
     std::string result = demangled ? demangled.get() : name;
-    static constexpr char inlineNamespace[] = "std::__1::";
+    static constexpr std::string_view inlineNamespace = "std::__1::";
     for (auto pos = result.find(inlineNamespace); pos != std::string::npos; pos = result.find(inlineNamespace, pos)) {
-        result.erase(pos + 5, sizeof(inlineNamespace) - 1 - 5);
+        result.erase(pos + 5, inlineNamespace.size() - 5);
     }
     return result;
 }
@@ -64,16 +68,22 @@ inline std::string demangledTypeName(const char* name) {
 // The caller holds the current exception, so the primary exception outlives this reference.
 struct PrimaryException {
     void* object = abi::__cxa_current_primary_exception();
+    PrimaryException() noexcept = default;
+    PrimaryException(const PrimaryException&) = delete;
+    PrimaryException& operator=(const PrimaryException&) = delete;
     ~PrimaryException() { abi::__cxa_decrement_exception_refcount(object); }
 };
 
 inline std::string describeUnmatchedException(const std::type_info& type) {
     const char* name = type.name();
+    if (name == nullptr) {
+        return "unknown C++ exception";
+    }
     if (isStdExceptionAtOffsetZero(name)) {
         PrimaryException primary;
-        if (primary.object) {
+        if (primary.object != nullptr) {
             const char* what = static_cast<const std::exception*>(primary.object)->what();
-            return what ? what : demangledTypeName(name);
+            return what != nullptr ? what : demangledTypeName(name);
         }
     }
     return "unknown C++ exception (" + demangledTypeName(name) + ")";
@@ -109,8 +119,11 @@ inline std::string describeCurrentException() noexcept {
         return detail::describeUnmatchedException(*type);
     } catch (...) {
         // Both literals fit the inline buffer of std::string, so they do not allocate.
-        if (type && std::strcmp(type->name(), "St9bad_alloc") == 0) {
-            return "std::bad_alloc";
+        if (type != nullptr) {
+            const char* name = type->name();
+            if (name != nullptr && std::string_view(name) == "St9bad_alloc") {
+                return "std::bad_alloc";
+            }
         }
         return "unknown C++ exception";
     }

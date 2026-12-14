@@ -28,7 +28,7 @@ namespace djinni {
 class DataRefJNI : public DataRef::Impl {
     struct ByteBufferClassInfo {
         GlobalRef<jclass> classObject;
-        jmethodID allocateDirect;
+        jmethodID allocateDirect = nullptr;
 
         ByteBufferClassInfo() {
             classObject = jniFindClass("java/nio/ByteBuffer");
@@ -39,7 +39,7 @@ class DataRefJNI : public DataRef::Impl {
         }
     };
     struct BufferClassInfo {
-        jmethodID isReadOnly;
+        jmethodID isReadOnly = nullptr;
 
         BufferClassInfo() {
             auto jcls = jniFindClass("java/nio/Buffer");
@@ -50,7 +50,7 @@ class DataRefJNI : public DataRef::Impl {
     };
     struct NativeObjectManagerClassInfo {
         GlobalRef<jclass> classObject;
-        jmethodID registerMethodId;
+        jmethodID registerMethodId = nullptr;
 
         NativeObjectManagerClassInfo() {
             classObject = jniFindClass("com/snapchat/djinni/NativeObjectManager");
@@ -128,9 +128,9 @@ public:
 
 private:
     GlobalRef<jobject> _data;
-    bool _readonly;
-    size_t _len;
-    uint8_t* _buf;
+    bool _readonly = false;
+    size_t _len = 0;
+    uint8_t* _buf = nullptr;
 
     void allocate(size_t len) {
         auto* env = jniGetThreadEnv();
@@ -186,9 +186,10 @@ DataRef::DataRef(size_t len) {
 }
 
 // copy data into the new buffer object
-DataRef::DataRef(const void* data, size_t len) {
-    _impl = std::make_shared<DataRefJNI>(len);
-    memcpy(mutableBuf(), data, len);
+DataRef::DataRef(const void* data, size_t len) : _impl(std::make_shared<DataRefJNI>(len)) {
+    if (len > 0 && data != nullptr) {
+        std::memcpy(mutableBuf(), data, len);
+    }
 }
 
 DataRef::DataRef(std::vector<uint8_t>&& vec) {

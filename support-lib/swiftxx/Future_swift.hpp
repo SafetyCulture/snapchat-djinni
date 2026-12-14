@@ -68,14 +68,15 @@ struct SwiftFutureHolder: OpaqueValue {
     djinni::Promise<AnyValue> promise;
     std::shared_ptr<djinni::Future<AnyValue>> future;
     void* subscription = nullptr;
-    CleanupCb cleanup;
+    CleanupCb cleanup = nullptr;
     std::atomic<bool> completed{false};
-    SwiftFutureHolder(CleanupCb cleanup) {
-        this->cleanup = cleanup;
-        this->future = std::make_shared<djinni::Future<AnyValue>>(promise.getFuture());
-    }
+    explicit SwiftFutureHolder(CleanupCb cleanup)
+        : future(std::make_shared<djinni::Future<AnyValue>>(promise.getFuture())),
+          cleanup(cleanup) {}
     ~SwiftFutureHolder() override {
-        cleanup(subscription);
+        if (cleanup != nullptr) {
+            cleanup(subscription);
+        }
     }
     // A promise completes once. A second result is dropped.
     void setValue(const AnyValue* futureValue) {
