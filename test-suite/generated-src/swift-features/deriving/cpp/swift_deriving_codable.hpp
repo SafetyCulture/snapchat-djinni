@@ -16,15 +16,15 @@ namespace testsuite {
 
 /** Enums and flags are Codable, so a record with them can derive codable. */
 struct SwiftDerivingCodable final {
-    SwiftDerivingKind kind;
-    SwiftDerivingFlags flags;
+    SwiftDerivingKind kind{};
+    SwiftDerivingFlags flags{};
     std::optional<SwiftDerivingKind> optional_kind;
     std::vector<SwiftDerivingKind> kinds;
     std::chrono::system_clock::time_point when;
     std::vector<uint8_t> bytes;
     std::string name;
-    int32_t count;
-    double ratio;
+    int32_t count{};
+    double ratio{};
 
     friend bool operator==(const SwiftDerivingCodable& lhs, const SwiftDerivingCodable& rhs);
     friend bool operator!=(const SwiftDerivingCodable& lhs, const SwiftDerivingCodable& rhs);

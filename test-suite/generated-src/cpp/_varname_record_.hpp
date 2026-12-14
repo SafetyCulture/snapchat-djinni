@@ -14,7 +14,7 @@ namespace testsuite {
  * badly when it is.  However this test case ensures we at least don't crash.
  */
 struct VarnameRecord final {
-    int8_t _field_;
+    int8_t _field_{};
 
     //NOLINTNEXTLINE(google-explicit-constructor)
     VarnameRecord(int8_t _field__)

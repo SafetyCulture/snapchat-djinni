@@ -17,15 +17,15 @@ enum class EnumSixValue : int {
 };
 
 constexpr const char* to_string(EnumSixValue e) noexcept {
-    constexpr const char* names[] = {
-        "First",
-        "Second",
-        "Third",
-        "Fourth",
-        "Fifth",
-        "Sixth",
-    };
-    return names[static_cast<int>(e)];
+    switch (e) {
+        case EnumSixValue::FIRST: return "First";
+        case EnumSixValue::SECOND: return "Second";
+        case EnumSixValue::THIRD: return "Third";
+        case EnumSixValue::FOURTH: return "Fourth";
+        case EnumSixValue::FIFTH: return "Fifth";
+        case EnumSixValue::SIXTH: return "Sixth";
+        default: return "";
+    }
 }
 
 } // namespace snapchat::djinni::benchmark

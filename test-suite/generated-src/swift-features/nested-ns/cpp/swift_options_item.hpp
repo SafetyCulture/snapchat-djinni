@@ -11,7 +11,7 @@ namespace testsuite {
 
 struct SwiftOptionsItem final {
     std::string name;
-    int32_t count;
+    int32_t count{};
 
     SwiftOptionsItem(std::string name_,
                      int32_t count_)

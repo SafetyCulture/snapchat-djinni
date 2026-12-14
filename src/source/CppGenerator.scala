@@ -97,12 +97,12 @@ class CppGenerator(spec: Spec) extends Generator(spec) {
         w.wl
         // Define a toString function
         w.w("constexpr const char* "+ idCpp.method("to_string") + "(" + self + " e) noexcept").braced {
-          w.w("constexpr const char* names[] =").bracedSemi {
+          w.w("switch (e)").braced {
             for(o <- e.options) {
-              w.wl(s""""${o.ident.name}",""")
+              w.wl(s"""case $self::${idCpp.enum(o.ident.name)}: return "${o.ident.name}";""")
             }
+            w.wl("""default: return "";""")
           }
-          w.wl(s"return names[static_cast<$underlyingType>(e)];");
         }
       }
     },
@@ -195,6 +195,13 @@ class CppGenerator(spec: Spec) extends Generator(spec) {
     }
   }
 
+  private def needsDefaultInit(tm: MExpr): Boolean = tm.base match {
+    case _: MPrimitive => true
+    case d: MDef => d.defType == DEnum
+    case e: MExtern => e.defType == DEnum
+    case _ => false
+  }
+
   override def generateRecord(origin: String, ident: Ident, doc: Doc, params: Seq[TypeParam], r: Record) {
     val refs = new CppRefs(ident.name)
     r.fields.foreach(f => refs.find(f.ty, false))
@@ -224,7 +231,8 @@ class CppGenerator(spec: Spec) extends Generator(spec) {
         // Field definitions.
         for (f <- r.fields) {
           writeDoc(w, f.doc)
-          w.wl(marshal.fieldType(f.ty) + " " + idCpp.field(f.ident) + ";")
+          val defaultInit = if (needsDefaultInit(f.ty.resolved)) "{}" else ""
+          w.wl(marshal.fieldType(f.ty) + " " + idCpp.field(f.ident) + defaultInit + ";")
         }
 
         if (r.derivingTypes.contains(DerivingType.Eq)) {

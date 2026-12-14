@@ -23,16 +23,16 @@ enum class color : int {
 };
 
 constexpr const char* to_string(color e) noexcept {
-    constexpr const char* names[] = {
-        "red",
-        "orange",
-        "yellow",
-        "green",
-        "blue",
-        "indigo",
-        "violet",
-    };
-    return names[static_cast<int>(e)];
+    switch (e) {
+        case color::RED: return "red";
+        case color::ORANGE: return "orange";
+        case color::YELLOW: return "yellow";
+        case color::GREEN: return "green";
+        case color::BLUE: return "blue";
+        case color::INDIGO: return "indigo";
+        case color::VIOLET: return "violet";
+        default: return "";
+    }
 }
 
 } // namespace testsuite

@@ -13,7 +13,7 @@
 namespace testsuite {
 
 struct EnumUsageRecord final {
-    color e;
+    color e{};
     std::experimental::optional<color> o;
     std::vector<color> l;
     std::unordered_set<color> s;

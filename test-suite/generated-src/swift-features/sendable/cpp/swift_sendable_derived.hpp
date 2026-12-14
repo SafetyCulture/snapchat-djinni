@@ -10,7 +10,7 @@ namespace testsuite {
 
 /** deriving(sendable) adds nothing to Swift. */
 struct SwiftSendableDerived final {
-    int32_t count;
+    int32_t count{};
 
     //NOLINTNEXTLINE(google-explicit-constructor)
     SwiftSendableDerived(int32_t count_)

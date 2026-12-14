@@ -14,12 +14,12 @@ enum class sort_order : int {
 };
 
 constexpr const char* to_string(sort_order e) noexcept {
-    constexpr const char* names[] = {
-        "ascending",
-        "descending",
-        "random",
-    };
-    return names[static_cast<int>(e)];
+    switch (e) {
+        case sort_order::ASCENDING: return "ascending";
+        case sort_order::DESCENDING: return "descending";
+        case sort_order::RANDOM: return "random";
+        default: return "";
+    }
 }
 
 } // namespace textsort

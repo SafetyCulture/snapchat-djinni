@@ -11,7 +11,7 @@ namespace testsuite {
 
 struct SwiftInternalFailure final {
     std::string message;
-    int32_t code;
+    int32_t code{};
 
     friend bool operator==(const SwiftInternalFailure& lhs, const SwiftInternalFailure& rhs);
     friend bool operator!=(const SwiftInternalFailure& lhs, const SwiftInternalFailure& rhs);

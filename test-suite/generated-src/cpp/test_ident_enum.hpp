@@ -14,11 +14,11 @@ enum class test_ident_enum : int {
 };
 
 constexpr const char* to_string(test_ident_enum e) noexcept {
-    constexpr const char* names[] = {
-        "snake_enum",
-        "CAPS_ENUM",
-    };
-    return names[static_cast<int>(e)];
+    switch (e) {
+        case test_ident_enum::SNAKE_ENUM: return "snake_enum";
+        case test_ident_enum::CAPS_ENUM: return "CAPS_ENUM";
+        default: return "";
+    }
 }
 
 } // namespace testsuite

@@ -14,12 +14,12 @@ enum class swift_kind : int {
 };
 
 constexpr const char* to_string(swift_kind e) noexcept {
-    constexpr const char* names[] = {
-        "internal",
-        "default",
-        "plain",
-    };
-    return names[static_cast<int>(e)];
+    switch (e) {
+        case swift_kind::INTERNAL: return "internal";
+        case swift_kind::DEFAULT: return "default";
+        case swift_kind::PLAIN: return "plain";
+        default: return "";
+    }
 }
 
 } // namespace testsuite

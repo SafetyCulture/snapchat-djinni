@@ -9,7 +9,7 @@
 namespace testsuite {
 
 struct RecordWithFlags final {
-    access_flags access;
+    access_flags access{};
 
     //NOLINTNEXTLINE(google-explicit-constructor)
     RecordWithFlags(access_flags access_)

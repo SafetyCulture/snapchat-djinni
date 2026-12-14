@@ -13,9 +13,9 @@ namespace testsuite {
  * and for inout as an argument label. The test pins the form that compiles without a warning on the pinned toolchain.
  */
 struct SwiftLabelsRecord final {
-    int32_t inout;
-    int32_t var;
-    int32_t let;
+    int32_t inout{};
+    int32_t var{};
+    int32_t let{};
 
     friend bool operator==(const SwiftLabelsRecord& lhs, const SwiftLabelsRecord& rhs);
     friend bool operator!=(const SwiftLabelsRecord& lhs, const SwiftLabelsRecord& rhs);

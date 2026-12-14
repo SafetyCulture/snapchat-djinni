@@ -12,7 +12,7 @@ namespace testsuite {
 
 /** Record returned by a client */
 struct ClientReturnedRecord final {
-    int64_t record_id;
+    int64_t record_id{};
     std::string content;
     std::experimental::optional<std::string> misc;
 

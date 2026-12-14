@@ -10,7 +10,7 @@
 /** This file tests YAML dumped by Djinni can be parsed back in */
 struct ExternRecordWithDerivings final {
     ::testsuite::RecordWithDerivings member;
-    ::testsuite::color e;
+    ::testsuite::color e{};
 
     friend bool operator==(const ExternRecordWithDerivings& lhs, const ExternRecordWithDerivings& rhs);
     friend bool operator!=(const ExternRecordWithDerivings& lhs, const ExternRecordWithDerivings& rhs);

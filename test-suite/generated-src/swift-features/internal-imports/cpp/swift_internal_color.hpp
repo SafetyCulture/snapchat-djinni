@@ -14,12 +14,12 @@ enum class swift_internal_color : int {
 };
 
 constexpr const char* to_string(swift_internal_color e) noexcept {
-    constexpr const char* names[] = {
-        "red",
-        "green",
-        "blue",
-    };
-    return names[static_cast<int>(e)];
+    switch (e) {
+        case swift_internal_color::RED: return "red";
+        case swift_internal_color::GREEN: return "green";
+        case swift_internal_color::BLUE: return "blue";
+        default: return "";
+    }
 }
 
 } // namespace testsuite

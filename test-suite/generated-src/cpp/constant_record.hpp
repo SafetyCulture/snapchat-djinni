@@ -11,7 +11,7 @@ namespace testsuite {
 
 /** Record for use in constants */
 struct ConstantRecord final {
-    int32_t some_integer;
+    int32_t some_integer{};
     std::string some_string;
 
     ConstantRecord(int32_t some_integer_,

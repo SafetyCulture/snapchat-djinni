@@ -12,7 +12,7 @@ namespace testsuite {
 /** Interfaces for --swift-error-type CruxError. The record needs no deriving(error). */
 struct CruxError final {
     std::string message;
-    int32_t code;
+    int32_t code{};
 
     CruxError(std::string message_,
               int32_t code_)

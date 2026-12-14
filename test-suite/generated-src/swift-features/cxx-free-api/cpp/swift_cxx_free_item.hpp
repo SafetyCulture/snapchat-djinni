@@ -13,8 +13,8 @@ namespace testsuite {
 
 struct SwiftCxxFreeItem final {
     std::string id;
-    swift_cxx_free_color color;
-    swift_cxx_free_options options;
+    swift_cxx_free_color color{};
+    swift_cxx_free_options options{};
     /** A Foundation type in the public API, which needs a public import. */
     std::chrono::system_clock::time_point when;
 

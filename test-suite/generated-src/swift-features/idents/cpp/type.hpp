@@ -14,11 +14,11 @@ namespace testsuite {
 /** A record named like a Swift metatype member, with fields that are keywords. */
 struct Type final {
     std::string type;
-    bool in;
+    bool in{};
     std::optional<std::string> protocol;
-    int32_t self;
-    int32_t inout;
-    swift_kind kind;
+    int32_t self{};
+    int32_t inout{};
+    swift_kind kind{};
 
     Type(std::string type_,
          bool in_,

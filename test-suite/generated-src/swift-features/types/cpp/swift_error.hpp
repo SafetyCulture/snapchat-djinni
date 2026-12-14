@@ -15,7 +15,7 @@ namespace testsuite {
  */
 struct SwiftError final {
     std::string message;
-    int32_t code;
+    int32_t code{};
 
     friend bool operator==(const SwiftError& lhs, const SwiftError& rhs);
     friend bool operator!=(const SwiftError& lhs, const SwiftError& rhs);

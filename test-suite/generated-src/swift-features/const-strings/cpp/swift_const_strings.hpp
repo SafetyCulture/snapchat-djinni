@@ -17,7 +17,7 @@ struct SwiftConstStrings final {
     static std::string const PAIR;
 
     static std::string const CONTROL;
-    int32_t count;
+    int32_t count{};
 
     //NOLINTNEXTLINE(google-explicit-constructor)
     SwiftConstStrings(int32_t count_)
