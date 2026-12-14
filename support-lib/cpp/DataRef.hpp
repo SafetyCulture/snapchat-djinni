@@ -67,7 +67,7 @@ public:
     // initialize with data
     DataRef(const void* data, size_t len);
     // initialize with copying vector
-    explicit DataRef(const std::vector<uint8_t>& vec) : DataRef(vec.data(), vec.size()) {}
+    explicit DataRef(const std::vector<uint8_t>& vec);
     // initialize with vector and try not to copy it
     explicit DataRef(std::vector<uint8_t>&& vec);
     // initialize with copying string

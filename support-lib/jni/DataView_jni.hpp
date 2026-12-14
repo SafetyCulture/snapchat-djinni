@@ -35,7 +35,7 @@ struct NativeDataView {
     }
 
     static ::djinni::LocalRef<JniType> fromCpp(JNIEnv* jniEnv, const CppType& c) {
-        jobject bufObj = jniEnv->NewDirectByteBuffer(c.buf(), c.len());
+        jobject bufObj = jniEnv->NewDirectByteBuffer(const_cast<uint8_t*>(c.buf()), c.len());
         return ::djinni::LocalRef<JniType>(bufObj);
     }
 
