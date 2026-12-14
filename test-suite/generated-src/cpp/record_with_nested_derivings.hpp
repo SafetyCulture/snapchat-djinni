@@ -10,7 +10,7 @@
 namespace testsuite {
 
 struct RecordWithNestedDerivings final {
-    int32_t key;
+    int32_t key{};
     RecordWithDerivings rec;
 
     friend bool operator==(const RecordWithNestedDerivings& lhs, const RecordWithNestedDerivings& rhs);

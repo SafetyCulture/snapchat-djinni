@@ -11,7 +11,7 @@ namespace testsuite {
 
 struct SwiftAsyncItem final {
     std::string id;
-    int32_t count;
+    int32_t count{};
 
     SwiftAsyncItem(std::string id_,
                    int32_t count_)

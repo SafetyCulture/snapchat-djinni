@@ -10,7 +10,7 @@ namespace testsuite {
 
 /** deriving(error) needs no deriving on the record that it holds: Error has no members to compare or copy. */
 struct SwiftDerivingDetail final {
-    int32_t code;
+    int32_t code{};
 
     //NOLINTNEXTLINE(google-explicit-constructor)
     SwiftDerivingDetail(int32_t code_)

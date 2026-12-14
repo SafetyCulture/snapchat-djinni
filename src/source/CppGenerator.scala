@@ -97,12 +97,12 @@ class CppGenerator(spec: Spec) extends Generator(spec) {
         w.wl
         // Define a toString function
         w.w("constexpr const char* "+ idCpp.method("to_string") + "(" + self + " e) noexcept").braced {
-          w.w("constexpr const char* names[] =").bracedSemi {
+          w.w("switch (e)").braced {
             for(o <- e.options) {
-              w.wl(s""""${o.ident.name}",""")
+              w.wl(s"""case $self::${idCpp.enum(o.ident.name)}: return "${o.ident.name}";""")
             }
+            w.wl("""default: return "";""")
           }
-          w.wl(s"return names[static_cast<$underlyingType>(e)];");
         }
       }
     },
@@ -224,7 +224,13 @@ class CppGenerator(spec: Spec) extends Generator(spec) {
         // Field definitions.
         for (f <- r.fields) {
           writeDoc(w, f.doc)
-          w.wl(marshal.fieldType(f.ty) + " " + idCpp.field(f.ident) + ";")
+          val defaultInit = f.ty.resolved.base match {
+            case _: MPrimitive => "{}"
+            case d: MDef if d.defType == DEnum => "{}"
+            case e: MExtern if e.defType == DEnum => "{}"
+            case _ => ""
+          }
+          w.wl(marshal.fieldType(f.ty) + " " + idCpp.field(f.ident) + defaultInit + ";")
         }
 
         if (r.derivingTypes.contains(DerivingType.Eq)) {

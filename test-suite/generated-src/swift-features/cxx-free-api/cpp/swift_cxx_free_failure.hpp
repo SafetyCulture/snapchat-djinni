@@ -11,7 +11,7 @@ namespace testsuite {
 
 struct SwiftCxxFreeFailure final {
     std::string message;
-    int32_t code;
+    int32_t code{};
 
     SwiftCxxFreeFailure(std::string message_,
                         int32_t code_)

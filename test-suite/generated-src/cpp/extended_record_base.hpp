@@ -13,7 +13,7 @@ struct ExtendedRecord; // Requiring extended class
 struct ExtendedRecordBase {
 
     static ExtendedRecord const EXTENDED_RECORD_CONST;
-    bool foo;
+    bool foo{};
 
     //NOLINTNEXTLINE(google-explicit-constructor)
     ExtendedRecordBase(bool foo_)

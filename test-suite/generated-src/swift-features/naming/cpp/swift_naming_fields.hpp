@@ -11,13 +11,13 @@ namespace testsuite {
 
 /** Fields with the names of the locals of the record marshaller. */
 struct SwiftNamingFields final {
-    int32_t p;
+    int32_t p{};
     std::string djinni;
-    int32_t c;
-    int32_t ret;
-    int32_t s;
-    int32_t inst;
-    int32_t params;
+    int32_t c{};
+    int32_t ret{};
+    int32_t s{};
+    int32_t inst{};
+    int32_t params{};
 
     friend bool operator==(const SwiftNamingFields& lhs, const SwiftNamingFields& rhs);
     friend bool operator!=(const SwiftNamingFields& lhs, const SwiftNamingFields& rhs);
