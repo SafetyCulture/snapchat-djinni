@@ -36,7 +36,7 @@ struct NativeDataView {
     static JsType fromCpp(const CppType& c) {
         static auto uint8ArrayClass = em::val::global("Uint8Array");
 
-        unsigned addr = reinterpret_cast<unsigned>(c.buf());
+        unsigned addr = static_cast<unsigned>(reinterpret_cast<uintptr_t>(c.buf()));
         unsigned size = static_cast<unsigned>(c.len());
         em::val uint8ArrayObj = uint8ArrayClass.new_(getWasmMemoryBuffer(), addr, size);
 

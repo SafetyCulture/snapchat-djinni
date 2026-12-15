@@ -55,6 +55,8 @@ DataRef::DataRef(const void* data, size_t len) {
     memcpy(mutableBuf(), data, len);
 }
 
+DataRef::DataRef(const std::vector<uint8_t>& vec) : DataRef(vec.data(), vec.size()) {}
+
 DataRef::DataRef(std::vector<uint8_t>&& vec) {
     _impl = std::make_shared<DataRefCpp>(std::move(vec));
 }
