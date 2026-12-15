@@ -140,7 +140,17 @@ public:
         }
     }
 
-    std::unique_ptr<ValueHandlerBase<T>> completeWithValue(ValueType val) {
+    std::unique_ptr<ValueHandlerBase<T>> completeWithValue(const ValueType& val) {
+        std::scoped_lock lk(_mutex);
+        _holder.value = val;
+        auto handler = std::exchange(_handler, nullptr);
+        if (!handler) {
+            _cv.notify_all();
+        }
+        return handler;
+    }
+
+    std::unique_ptr<ValueHandlerBase<T>> completeWithValue(ValueType&& val) {
         std::scoped_lock lk(_mutex);
         _holder.value = std::move(val);
         auto handler = std::exchange(_handler, nullptr);
