@@ -12,7 +12,7 @@ namespace testsuite {
 /** Interfaces for --swift-async-wrap. */
 struct SwiftAsyncError final {
     std::string message;
-    int32_t code;
+    int32_t code{};
 
     friend bool operator==(const SwiftAsyncError& lhs, const SwiftAsyncError& rhs);
     friend bool operator!=(const SwiftAsyncError& lhs, const SwiftAsyncError& rhs);

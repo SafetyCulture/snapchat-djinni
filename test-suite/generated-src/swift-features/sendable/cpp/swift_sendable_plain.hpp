@@ -17,14 +17,14 @@ namespace testsuite {
 
 /** All fields are Sendable, so Swift checks the conformance. */
 struct SwiftSendablePlain final {
-    int32_t count;
+    int32_t count{};
     std::optional<std::string> name;
     std::vector<std::string> tags;
     std::unordered_map<std::string, double> scores;
     std::chrono::system_clock::time_point when;
     std::vector<uint8_t> bytes;
-    swift_sendable_kind kind;
-    swift_sendable_flags flags;
+    swift_sendable_kind kind{};
+    swift_sendable_flags flags{};
 
     SwiftSendablePlain(int32_t count_,
                        std::optional<std::string> name_,

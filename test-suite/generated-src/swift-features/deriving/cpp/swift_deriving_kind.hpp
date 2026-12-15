@@ -13,11 +13,11 @@ enum class SwiftDerivingKind : int {
 };
 
 constexpr const char* to_string(SwiftDerivingKind e) noexcept {
-    constexpr const char* names[] = {
-        "first",
-        "second",
-    };
-    return names[static_cast<int>(e)];
+    switch (e) {
+        case SwiftDerivingKind::FIRST: return "first";
+        case SwiftDerivingKind::SECOND: return "second";
+        default: return "";
+    }
 }
 
 } // namespace testsuite

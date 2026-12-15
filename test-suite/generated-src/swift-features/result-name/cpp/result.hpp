@@ -9,7 +9,7 @@
 namespace testsuite {
 
 struct Result final {
-    int32_t value;
+    int32_t value{};
 
     //NOLINTNEXTLINE(google-explicit-constructor)
     Result(int32_t value_)

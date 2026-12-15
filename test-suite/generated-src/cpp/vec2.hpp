@@ -9,8 +9,8 @@
 namespace testsuite {
 
 struct Vec2 final {
-    int32_t x;
-    int32_t y;
+    int32_t x{};
+    int32_t y{};
 
     friend bool operator==(const Vec2& lhs, const Vec2& rhs);
     friend bool operator!=(const Vec2& lhs, const Vec2& rhs);

@@ -13,11 +13,11 @@ enum class swift_sendable_kind : int {
 };
 
 constexpr const char* to_string(swift_sendable_kind e) noexcept {
-    constexpr const char* names[] = {
-        "first",
-        "second",
-    };
-    return names[static_cast<int>(e)];
+    switch (e) {
+        case swift_sendable_kind::FIRST: return "first";
+        case swift_sendable_kind::SECOND: return "second";
+        default: return "";
+    }
 }
 
 } // namespace testsuite

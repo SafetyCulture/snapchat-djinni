@@ -9,12 +9,12 @@
 namespace snapchat::djinni::benchmark {
 
 struct RecordSixInt final {
-    int64_t i1;
-    int64_t i2;
-    int64_t i3;
-    int64_t i4;
-    int64_t i5;
-    int64_t i6;
+    int64_t i1{};
+    int64_t i2{};
+    int64_t i3{};
+    int64_t i4{};
+    int64_t i5{};
+    int64_t i6{};
 
     RecordSixInt(int64_t i1_,
                  int64_t i2_,

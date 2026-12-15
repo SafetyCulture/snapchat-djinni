@@ -13,11 +13,11 @@ enum class constant_enum : int {
 };
 
 constexpr const char* to_string(constant_enum e) noexcept {
-    constexpr const char* names[] = {
-        "some_value",
-        "some_other_value",
-    };
-    return names[static_cast<int>(e)];
+    switch (e) {
+        case constant_enum::SOME_VALUE: return "some_value";
+        case constant_enum::SOME_OTHER_VALUE: return "some_other_value";
+        default: return "";
+    }
 }
 
 } // namespace testsuite

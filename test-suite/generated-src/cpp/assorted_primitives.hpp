@@ -10,13 +10,13 @@
 namespace testsuite {
 
 struct AssortedPrimitives final {
-    bool b;
-    int8_t eight;
-    int16_t sixteen;
-    int32_t thirtytwo;
-    int64_t sixtyfour;
-    float fthirtytwo;
-    double fsixtyfour;
+    bool b{};
+    int8_t eight{};
+    int16_t sixteen{};
+    int32_t thirtytwo{};
+    int64_t sixtyfour{};
+    float fthirtytwo{};
+    double fsixtyfour{};
     std::experimental::optional<bool> o_b;
     std::experimental::optional<int8_t> o_eight;
     std::experimental::optional<int16_t> o_sixteen;

@@ -12,7 +12,7 @@ namespace testsuite {
 /** deriving(eq) makes a record Hashable, so it can be in a set and a map key. */
 struct SwiftDerivingKey final {
     std::string id;
-    SwiftDerivingKind kind;
+    SwiftDerivingKind kind{};
 
     friend bool operator==(const SwiftDerivingKey& lhs, const SwiftDerivingKey& rhs);
     friend bool operator!=(const SwiftDerivingKey& lhs, const SwiftDerivingKey& rhs);

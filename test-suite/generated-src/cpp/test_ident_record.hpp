@@ -15,7 +15,7 @@ struct TestIdentRecord final {
 
     /** Weirdness in casing should be preserved: this should become XXXWeirdCase in CamelCase */
     static constexpr int32_t XXXWEIRD_CASE = 1;
-    int32_t FirstValue;
+    int32_t FirstValue{};
     std::string second_value;
 
     TestIdentRecord(int32_t FirstValue_,

@@ -10,8 +10,8 @@ namespace testsuite {
 
 /** Records that are generated with --swift-legacy-records. */
 struct SwiftLegacyPoint final {
-    int32_t x;
-    int32_t y;
+    int32_t x{};
+    int32_t y{};
 
     SwiftLegacyPoint(int32_t x_,
                      int32_t y_)

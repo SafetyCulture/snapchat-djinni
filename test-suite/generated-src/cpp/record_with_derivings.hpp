@@ -11,12 +11,12 @@
 namespace testsuite {
 
 struct RecordWithDerivings final {
-    int8_t eight;
-    int16_t sixteen;
-    int32_t thirtytwo;
-    int64_t sixtyfour;
-    float fthirtytwo;
-    double fsixtyfour;
+    int8_t eight{};
+    int16_t sixteen{};
+    int32_t thirtytwo{};
+    int64_t sixtyfour{};
+    float fthirtytwo{};
+    double fsixtyfour{};
     std::chrono::system_clock::time_point d;
     std::string s;
 

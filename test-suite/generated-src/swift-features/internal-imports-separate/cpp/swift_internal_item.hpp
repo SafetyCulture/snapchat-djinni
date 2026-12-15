@@ -12,8 +12,8 @@ namespace testsuite {
 
 struct SwiftInternalItem final {
     std::string id;
-    int32_t count;
-    swift_internal_color color;
+    int32_t count{};
+    swift_internal_color color{};
 
     SwiftInternalItem(std::string id_,
                       int32_t count_,
